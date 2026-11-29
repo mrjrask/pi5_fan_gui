@@ -1,0 +1,14 @@
+[Unit]
+Description=Raspberry Pi 5 fan control (Pi 5 Fan Control app)
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/local/lib/pi5-fan/pi5_fan_daemon.py
+Restart=on-failure
+RestartSec=3
+RuntimeDirectory=pi5-fan
+RuntimeDirectoryMode=0755
+
+[Install]
+WantedBy=multi-user.target

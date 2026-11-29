@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pi 5 Fan Control
+Comment=Choose automatic, custom-curve or manual fan control
+Exec=/usr/local/bin/pi5-fan-control
+Icon=pi5-fan
+Terminal=false
+Categories=Settings;HardwareSettings;

@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Ruff (Python lint)
+        run: |
+          pip install ruff
+          ruff check --select E,F,W --ignore E501,E741 .
+      - name: ShellCheck
+        run: shellcheck install.sh uninstall.sh
+      - name: Validate desktop entry
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq desktop-file-utils
+          desktop-file-validate pi5-fan-control.desktop
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # 3.11 = Raspberry Pi OS Bookworm, 3.13 = Trixie
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install test tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb
+          pip install pytest
+      - name: Tests (service + app under a virtual display)
+        run: xvfb-run -a python -m pytest -v
+
+  arm64:
+    # Runs the service tests on a 64-bit ARM runner, like the Pi 5.
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pytest && python -m pytest -v tests/test_daemon.py
